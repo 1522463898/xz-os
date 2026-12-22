@@ -2,17 +2,18 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>XZ·OS - 个人主页</title>
     <meta name="description" content="XZ·OS 的个人主页，记录编程、开源与网站作品：MC 建筑工具箱、MC 建筑分享站、XZ 论坛博客。">
     <meta name="keywords" content="XZ·OS, 个人主页, 全栈开发, MC建筑工具箱, MC建筑分享站, XZ论坛, XZ博客">
     <meta name="author" content="XZ·OS">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='24' font-weight='700' fill='%233498db' text-anchor='middle'%3EXZ%3C/text%3E%3C/svg%3E">
+    <meta name="theme-color" content="#05060f">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060f'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='24' font-weight='700' fill='%2338bdf8' text-anchor='middle'%3EXZ%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="preload" href="style.css" as="style">
 
     <!-- JSON-LD 结构化数据 -->
     <script type="application/ld+json">
@@ -26,98 +27,193 @@
     }
     </script>
 </head>
-<body>
-    <nav>
-        <ul>
-            <li><a href="#home" class="active">首页</a></li>
-            <li><a href="#about">关于</a></li>
-            <li><a href="#friends">友链</a></li>
-            <li><a href="#sites">网站</a></li>
-        </ul>
-    </nav>
+<body class="veil-locked">
+    <noscript>
+        <style>
+            .veil { display: none !important; }
+            body.veil-locked { overflow: auto !important; height: auto !important; }
+            .reveal { opacity: 1 !important; transform: none !important; }
+        </style>
+    </noscript>
 
-    <main class="content">
-        <section id="home" class="section active">
-            <div class="hero-content">
-                <div class="hero-profile">
-                    <div class="hero-avatar-wrapper">
-                        <img src="https://q.qlogo.cn/headimg_dl?dst_uin=1522463898&spec=640&img_type=jpg" alt="XZ·OS 头像" class="hero-avatar">
-                        <div class="hero-avatar-glow"></div>
+    <!-- 开场星幕：按住鼠标（或手指）划开 -->
+    <div class="veil" id="veil" data-phase="veil" aria-label="开场星幕">
+        <div class="veil__stage" id="veilStage">
+            <canvas class="veil__fog" id="veilFog"></canvas>
+            <div class="veil__grain" aria-hidden="true"></div>
+            <div class="veil__vignette" aria-hidden="true"></div>
+        </div>
+        <canvas class="veil__trail" id="veilTrail"></canvas>
+
+        <div class="veil__top">
+            <div class="veil__brand"><span class="veil__brand-dot"></span>XZ · OS</div>
+            <button class="veil__skip" id="veilSkip" type="button">跳过开场 <i class="fas fa-forward"></i></button>
+        </div>
+
+        <div class="veil__riddle" id="veilRiddle">
+            <p class="veil__line">星海沉入夜色，故事都藏在雾里。</p>
+            <p class="veil__line veil__line--ask">你，是来划开这片夜的人吗？</p>
+            <p class="veil__hint" id="veilHint">按住鼠标划过屏幕 · 划开<b>三道光痕</b>即可入场</p>
+            <div class="veil__marks" id="veilMarks" aria-hidden="true">
+                <span class="veil__mark" data-state="held"><svg viewBox="0 0 64 64"><path d="M32 3c2.6 14.4 7.2 20.4 29 29-21.8 8.6-26.4 14.6-29 29-2.6-14.4-7.2-20.4-29-29C24.8 23.4 29.4 17.4 32 3Z"/></svg></span>
+                <span class="veil__mark" data-state="pending"><svg viewBox="0 0 64 64"><path d="M32 3c2.6 14.4 7.2 20.4 29 29-21.8 8.6-26.4 14.6-29 29-2.6-14.4-7.2-20.4-29-29C24.8 23.4 29.4 17.4 32 3Z"/></svg></span>
+                <span class="veil__mark" data-state="pending"><svg viewBox="0 0 64 64"><path d="M32 3c2.6 14.4 7.2 20.4 29 29-21.8 8.6-26.4 14.6-29 29-2.6-14.4-7.2-20.4-29-29C24.8 23.4 29.4 17.4 32 3Z"/></svg></span>
+            </div>
+        </div>
+
+        <div class="veil__ghost" id="veilGhost" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M32 3c2.6 14.4 7.2 20.4 29 29-21.8 8.6-26.4 14.6-29 29-2.6-14.4-7.2-20.4-29-29C24.8 23.4 29.4 17.4 32 3Z"/></svg>
+            <span class="veil__ghost-tag">按住划开</span>
+        </div>
+
+        <div class="veil__cursor" id="veilCursor" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+                <defs>
+                    <linearGradient id="vc-star" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#ffffff"/>
+                        <stop offset=".5" stop-color="#bae6fd"/>
+                        <stop offset="1" stop-color="#a5b4fc"/>
+                    </linearGradient>
+                </defs>
+                <path d="M32 3c2.6 14.4 7.2 20.4 29 29-21.8 8.6-26.4 14.6-29 29-2.6-14.4-7.2-20.4-29-29C24.8 23.4 29.4 17.4 32 3Z" fill="url(#vc-star)"/>
+            </svg>
+            <span class="veil__cursor-tag">划开</span>
+        </div>
+
+        <div class="veil__flash" id="veilFlash" aria-hidden="true"></div>
+    </div>
+
+    <div class="page" id="page">
+        <!-- 背景：星野 + 极光 -->
+        <div class="bg" aria-hidden="true">
+            <div class="bg__stars bg__stars--a"></div>
+            <div class="bg__stars bg__stars--b"></div>
+            <div class="bg__aurora bg__aurora--a"></div>
+            <div class="bg__aurora bg__aurora--b"></div>
+        </div>
+        <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+        <nav class="nav" id="nav" aria-label="主导航">
+            <a class="nav__logo" href="#home"><span class="nav__logo-star"><i class="fas fa-star-of-life"></i></span>XZ·OS</a>
+            <ul class="nav__links">
+                <li><a href="#home" class="active">首页</a></li>
+                <li><a href="#about">关于</a></li>
+                <li><a href="#friends">友链</a></li>
+                <li><a href="#sites">网站</a></li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <!-- 首页 -->
+            <section id="home" class="section hero">
+                <span class="hero__side hero__side--l" aria-hidden="true">XZ·OS — PERSONAL HOMEPAGE</span>
+                <span class="hero__side hero__side--r" aria-hidden="true">STARRY NIGHT · 2026</span>
+
+                <div class="hero__inner">
+                    <div class="hero__avatar-wrap">
+                        <span class="hero__avatar-ring" aria-hidden="true"></span>
+                        <span class="hero__avatar-halo" aria-hidden="true"></span>
+                        <img src="https://q.qlogo.cn/headimg_dl?dst_uin=1522463898&spec=640&img_type=jpg" alt="XZ·OS 头像" class="hero__avatar" width="172" height="172">
                     </div>
-                    <div class="hero-text">
-                        <div class="hero-title">
-                            <h1 data-text="XZ·OS">XZ·OS</h1>
-                        </div>
-                        <div class="hero-description">
-                            <p class="subtitle">凡是过往，皆为序章</p>
-                        </div>
-                        <div class="typing-container">
-                            <div class="typing-prefix">热爱</div>
-                            <div class="typing-text">
-                                <span class="typed"></span>
-                            </div>
-                        </div>
+
+                    <h1 class="hero__title">XZ·OS</h1>
+                    <p class="hero__subtitle">凡是过往，皆为序章</p>
+
+                    <div class="typing" aria-label="热爱创新、游戏、MC、探索">
+                        <span class="typing__prefix">热爱</span>
+                        <span class="typing__text"><span class="typed"></span></span>
+                    </div>
+
+                    <div class="hero__actions">
+                        <a class="btn btn--primary" href="#about">认识我 <i class="fas fa-arrow-down"></i></a>
+                        <a class="btn btn--ghost" href="#sites">看看作品 <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <section id="about" class="section">
-            <div class="card">
-                <h2>关于我</h2>
-                <div class="about-content">
-                    <div class="about-main single">
-                        <div class="about-info">
-                            <div class="about-section">
-                                <h3>个人简介</h3>
-                                <p>你好！我是 <strong>XZ·OS</strong> 的站长，一名热爱 MC 与 Vibe Coding 的全栈开发者。</p>
-                            </div>
+                <a class="hero__scroll" href="#about" aria-label="向下滚动">
+                    <span class="hero__mouse"><span class="hero__wheel"></span></span>
+                    <span>向下滚动</span>
+                </a>
+            </section>
 
-                            <div class="about-contact">
-                                <h3>联系方式</h3>
-                                <div class="contact-grid">
-                                    <a href="mailto:1522463898@qq.com" class="contact-link">
-                                        <i class="fas fa-envelope"></i>
-                                        1522463898@qq.com
-                                    </a>
-                                    <a href="https://qm.qq.com/q/nATEioyb9S" class="contact-link" target="_blank" rel="noopener">
-                                        <i class="fab fa-qq"></i>
-                                        QQ 群 535414127
-                                    </a>
-                                </div>
-                            </div>
+            <!-- 关于 -->
+            <section id="about" class="section">
+                <header class="section-head reveal">
+                    <span class="section-eyebrow">01 — ABOUT</span>
+                    <h2 class="section-title">关于我</h2>
+                </header>
+
+                <div class="about-grid">
+                    <article class="glass-card about-card reveal" style="--d:.05s">
+                        <div class="card-head">
+                            <span class="card-icon"><i class="fas fa-id-badge"></i></span>
+                            <h3>个人简介</h3>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+                        <p class="about-text">你好！我是 <strong>XZ·OS</strong> 的站长，一名热爱 MC 与 Vibe Coding 的全栈开发者。</p>
+                        <span class="about-deco" aria-hidden="true"><i class="fas fa-quote-right"></i></span>
+                    </article>
 
-        <section id="friends" class="section">
-            <div class="card">
-                <h2>友情链接</h2>
-                <div class="awards-grid friends-grid">
-                    <a class="award-item friend-item" href="https://luckyos.top/index.lucky" target="_blank" rel="noopener">
-                        <img class="friend-icon" src="https://img.wflaaa.top/i/2026/08/05/6d15136266c08d09bc13d935a759537d.png" alt="lucky 学习笔记分享">
-                        <div class="award-content">
-                            <h4>lucky 学习笔记分享</h4>
-                            <p>个人技术练习与基础知识摘要记录，涵盖网络安全、教程等笔记。</p>
+                    <article class="glass-card about-card reveal" style="--d:.15s">
+                        <div class="card-head">
+                            <span class="card-icon card-icon--violet"><i class="fas fa-satellite-dish"></i></span>
+                            <h3>联系方式</h3>
                         </div>
-                    </a>
+                        <div class="contact-list">
+                            <a href="mailto:1522463898@qq.com" class="contact-link">
+                                <span class="contact-link__icon"><i class="fas fa-envelope"></i></span>
+                                <span class="contact-link__text">
+                                    <small>Email</small>
+                                    1522463898@qq.com
+                                </span>
+                                <i class="fas fa-arrow-right contact-link__arrow"></i>
+                            </a>
+                            <a href="https://qm.qq.com/q/nATEioyb9S" class="contact-link" target="_blank" rel="noopener">
+                                <span class="contact-link__icon contact-link__icon--qq"><i class="fab fa-qq"></i></span>
+                                <span class="contact-link__text">
+                                    <small>QQ Group</small>
+                                    QQ 群 535414127
+                                </span>
+                                <i class="fas fa-arrow-right contact-link__arrow"></i>
+                            </a>
+                        </div>
+                    </article>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <section id="sites" class="section">
-            <div class="card">
-                <h2>网站展示</h2>
+            <!-- 友链 -->
+            <section id="friends" class="section">
+                <header class="section-head reveal">
+                    <span class="section-eyebrow">02 — FRIENDS</span>
+                    <h2 class="section-title">友情链接</h2>
+                </header>
+
+                <a class="glass-card friend-card reveal" href="https://luckyos.top/index.lucky" target="_blank" rel="noopener" style="--d:.1s">
+                    <span class="friend-card__avatar">
+                        <img src="https://img.wflaaa.top/i/2026/08/05/6d15136266c08d09bc13d935a759537d.png" alt="lucky 学习笔记分享" loading="lazy">
+                    </span>
+                    <span class="friend-card__body">
+                        <span class="friend-card__name">lucky 学习笔记分享</span>
+                        <span class="friend-card__desc">个人技术练习与基础知识摘要记录，涵盖网络安全、教程等笔记。</span>
+                    </span>
+                    <span class="friend-card__go"><i class="fas fa-arrow-up-right-from-square"></i></span>
+                </a>
+            </section>
+
+            <!-- 网站展示 -->
+            <section id="sites" class="section">
+                <header class="section-head reveal">
+                    <span class="section-eyebrow">03 — WORKS</span>
+                    <h2 class="section-title">网站展示</h2>
+                </header>
+
                 <div class="sites-grid">
-                    <a class="site-card" href="https://buildtool.xiaozhouweb.com/" target="_blank" rel="noopener">
-                        <div class="site-preview">
+                    <a class="glass-card site-card reveal" href="https://buildtool.xiaozhouweb.com/" target="_blank" rel="noopener" style="--d:.05s">
+                        <div class="site-preview site-preview--blue">
                             <div class="site-browser-bar">
                                 <span></span><span></span><span></span>
                                 <em>buildtool.xiaozhouweb.com</em>
                             </div>
-                            <div class="site-preview-body">
+                            <div class="site-preview__body">
                                 <i class="fas fa-toolbox"></i>
                                 <strong>MC 建筑工具箱</strong>
                                 <small>MC Build Toolbox</small>
@@ -135,13 +231,13 @@
                         </div>
                     </a>
 
-                    <a class="site-card" href="https://tool.xiaozhouweb.com/" target="_blank" rel="noopener">
-                        <div class="site-preview">
+                    <a class="glass-card site-card reveal" href="https://tool.xiaozhouweb.com/" target="_blank" rel="noopener" style="--d:.15s">
+                        <div class="site-preview site-preview--teal">
                             <div class="site-browser-bar">
                                 <span></span><span></span><span></span>
                                 <em>tool.xiaozhouweb.com</em>
                             </div>
-                            <div class="site-preview-body">
+                            <div class="site-preview__body">
                                 <i class="fas fa-cubes"></i>
                                 <strong>MC 建筑分享站</strong>
                                 <small>Minecraft Builds</small>
@@ -159,13 +255,13 @@
                         </div>
                     </a>
 
-                    <a class="site-card" href="https://blog.xiaozhouweb.com/" target="_blank" rel="noopener">
-                        <div class="site-preview">
+                    <a class="glass-card site-card reveal" href="https://blog.xiaozhouweb.com/" target="_blank" rel="noopener" style="--d:.25s">
+                        <div class="site-preview site-preview--violet">
                             <div class="site-browser-bar">
                                 <span></span><span></span><span></span>
                                 <em>blog.xiaozhouweb.com</em>
                             </div>
-                            <div class="site-preview-body">
+                            <div class="site-preview__body">
                                 <i class="fas fa-comments"></i>
                                 <strong>XZ 论坛博客</strong>
                                 <small>Forum &amp; Blog</small>
@@ -183,39 +279,17 @@
                         </div>
                     </a>
                 </div>
-            </div>
-        </section>
-    </main>
+            </section>
+        </main>
 
-    <footer>
-        <div class="footer-waves">
-            <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none">
-                <defs>
-                    <path id="wave-path" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path>
-                </defs>
-                <g class="wave-parallax">
-                    <use xlink:href="#wave-path" x="50" y="3" fill="rgba(52, 152, 219, 0.1)"></use>
-                </g>
-                <g class="wave-parallax" opacity="0.5">
-                    <use xlink:href="#wave-path" x="50" y="0" fill="rgba(46, 204, 113, 0.1)"></use>
-                </g>
-                <g class="wave-parallax" opacity="0.3">
-                    <use xlink:href="#wave-path" x="50" y="6" fill="rgba(155, 89, 182, 0.1)"></use>
-                </g>
-            </svg>
-        </div>
-        <div class="footer-content">
-            <div class="footer-main">
-                <div class="footer-info">
-                    <div class="footer-logo">
-                        <span class="logo-text">XZ·OS</span>
-                        <span class="logo-dot"></span>
-                    </div>
-                    <p class="footer-copyright">© 2026 XZ·OS</p>
-                </div>
+        <footer class="footer">
+            <div class="footer__inner">
+                <div class="footer__logo"><span class="footer__logo-star"><i class="fas fa-star-of-life"></i></span>XZ·OS</div>
+                <p class="footer__tagline">凡是过往，皆为序章</p>
+                <p class="footer__copyright">© 2026 XZ·OS</p>
             </div>
-        </div>
-    </footer>
+        </footer>
+    </div>
 
     <script src="script.js"></script>
 </body>
